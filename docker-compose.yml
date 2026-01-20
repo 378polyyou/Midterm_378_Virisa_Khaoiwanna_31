@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Service A: Provider
+  service_a:
+    build:
+      context: . # ใช้ context ที่ root folder
+      dockerfile: service_a/Dockerfile # ชี้ไปที่ Dockerfile ของ service_a
+    ports:
+      - "8000:8000" # Map port 8000 (FastAPI) ออกมาข้างนอก (ถ้าอยากเข้าถึงโดยตรง)
+      - "50051:50051" # Map port 50051 (gRPC) ออกมา
+    networks:
+      - grpc_net # ให้ service นี้อยู่ใน network ชื่อ grpc_net
+
+  # Service B: Consumer
+  service_b:
+    build:
+      context: .
+      dockerfile: service_b/Dockerfile
+    ports:
+      - "8001:8001" # Map port 8001 (FastAPI ของ Service B) เพื่อให้เราเข้าผ่าน Browser ได้
+    depends_on:
+      - service_a # ให้รัน service_a ก่อน (แต่ไม่ได้การันตีว่า service_a จะพร้อมใช้งาน 100% ทันที)
+    networks:
+      - grpc_net # อยู่ network เดียวกันถึงจะคุยกันได้ผ่าน service name
+
+# สร้าง Network
+networks:
+  grpc_net:
+    driver: bridge

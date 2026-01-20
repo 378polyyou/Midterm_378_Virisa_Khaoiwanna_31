@@ -1,0 +1,22 @@
+syntax = "proto3"; // กำหนด version ของ protocol buffer
+
+package user; // ชื่อ package เพื่อป้องกันชื่อซ้ำ
+
+// กำหนด Service Interface
+// Service นี้มี method ชื่อ GetUser
+// รับ UserRequest และคืนค่าเป็น UserResponse
+service UserService {
+    rpc GetUser (UserRequest) returns (UserResponse);
+}
+
+// โครงสร้างข้อมูล Request (Input)
+message UserRequest {
+    int32 user_id = 1; // field ที่ 1 เป็น integer
+}
+
+// โครงสร้างข้อมูล Response (Output)
+message UserResponse {
+    int32 user_id = 1;
+    string name = 2;   // field ที่ 2 เป็น string
+    string email = 3;  // field ที่ 3 เป็น string
+}
